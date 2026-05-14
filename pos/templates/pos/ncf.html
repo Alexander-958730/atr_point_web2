@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>NCF DGII - ATR Point</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { color: #2c3e50; margin-top: 0; }
+        .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px; }
+        .btn-verde { background: #27ae60; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .alerta-baja { color: #e74c3c; font-weight: bold; }
+        .alerta-media { color: #e67e22; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Comprobantes Fiscales (NCF DGII)</h1>
+        
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-verde" onclick="abrirModalAgregar()">Nuevo Rango NCF</button>
+            <a href="/dashboard/" class="btn">Dashboard</a>
+        </div>
+        
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Codigo</th>
+                        <th>Descripcion</th>
+                        <th>Inicial</th>
+                        <th>Final</th>
+                        <th>Actual</th>
+                        <th>Restantes</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ncf in ncf_rangos %}
+                    <tr>
+                        <td>{{ ncf.tipo }}</td>
+                        <td>{{ ncf.codigo }}</td>
+                        <td>{{ ncf.descripcion }}</td>
+                        <td>{{ ncf.numero_inicial }}</td>
+                        <td>{{ ncf.numero_final }}</td>
+                        <td>{{ ncf.numero_actual }}</td>
+                        <td class="{% if ncf.restantes < 50 %}alerta-baja{% elif ncf.restantes < 100 %}alerta-media{% endif %}">
+                            {{ ncf.restantes }}
+                        </td>
+                        <td>{% if ncf.activo %}Activo{% else %}Inactivo{% endif %}</td>
+                        <td>
+                            <button onclick="editarNCF({{ ncf.id }})">Editar</button>
+                            <button onclick="eliminarNCF({{ ncf.id }})">Eliminar</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalAgregar() { alert('Funcionalidad en desarrollo'); }
+        function editarNCF(id) { alert('Editar NCF ' + id); }
+        function eliminarNCF(id) { 
+            if(confirm('Eliminar este rango NCF?')) {
+                fetch('/ncf-eliminar/' + id + '/', {
+                    method: 'POST',
+                    headers: {'X-CSRFToken': getCookie('csrftoken')}
+                }).then(() => location.reload());
+            }
+        }
+        function getCookie(name) {
+            let v = "; " + document.cookie;
+            let parts = v.split("; " + name + "=");
+            if (parts.length === 2) return parts.pop().split(";").shift();
+        }
+    </script>
+</body>
+</html>

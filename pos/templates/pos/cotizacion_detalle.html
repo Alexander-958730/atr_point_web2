@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Detalle Cotización - ATR Point</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { color: #2c3e50; }
+        .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .total { text-align: right; font-size: 1.2em; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📄 Cotización {{ cotizacion.folio }}</h1>
+        <p><strong>Fecha:</strong> {{ cotizacion.fecha }}</p>
+        <p><strong>Cliente ID:</strong> {{ cotizacion.cliente_id }}</p>
+        <p><strong>Estado:</strong> {{ cotizacion.estado|upper }}</p>
+        
+        <h2>Productos</h2>
+        <table>
+            <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead>
+            <tbody>
+                {% for p in productos %}
+                <tr>
+                    <td>{{ p.nombre }}</td>
+                    <td>{{ p.cantidad }}</td>
+                    <td>${{ p.precio }}</td>
+                    <td>${{ p.subtotal }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div class="total">
+            <p>Subtotal: ${{ cotizacion.subtotal|floatformat:2 }}</p>
+            <p>ITBIS (18%): ${{ cotizacion.itbis|floatformat:2 }}</p>
+            <h3>Total: ${{ cotizacion.total|floatformat:2 }}</h3>
+        </div>
+        
+        <a href="/cotizaciones/" class="btn">← Volver a Cotizaciones</a>
+    </div>
+</body>
+</html>

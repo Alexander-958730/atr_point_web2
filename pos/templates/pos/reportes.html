@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Reportes - ATR Point</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { color: #2c3e50; margin-top: 0; }
+        .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px; margin-top: 10px; }
+        .btn-verde { background: #27ae60; }
+        .btn-azul { background: #3498db; }
+        .filtros { display: flex; gap: 15px; align-items: flex-end; margin-bottom: 20px; flex-wrap: wrap; }
+        .filtros div { display: flex; flex-direction: column; }
+        .filtros input, .filtros select { padding: 8px; width: 200px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px; }
+        .resumen-card { background: #ecf0f1; padding: 15px; border-radius: 10px; text-align: center; }
+        .resumen-card h3 { margin: 0; font-size: 2em; color: #2c3e50; }
+        .top-productos { background: white; border-radius: 10px; padding: 15px; margin-top: 20px; }
+        .top-productos ul { list-style: none; padding: 0; }
+        .top-productos li { padding: 8px; border-bottom: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Reportes</h1>
+        
+        <div class="filtros">
+            <div>
+                <label>Fecha desde:</label>
+                <input type="date" id="fecha_inicio">
+            </div>
+            <div>
+                <label>Fecha hasta:</label>
+                <input type="date" id="fecha_fin">
+            </div>
+            <div>
+                <button class="btn btn-azul" onclick="cargarReporte()">🔍 Consultar</button>
+                <button class="btn btn-verde" onclick="exportarExcel()">📎 Exportar a Excel</button>
+                <button class="btn" onclick="cargarCierreCaja()">💰 Cierre de Caja</button>
+            </div>
+        </div>
+        
+        <div id="resumen" class="resumen">
+            <div class="resumen-card">
+                <h3 id="total_ventas">0</h3>
+                <p>Total Ventas</p>
+            </div>
+            <div class="resumen-card">
+                <h3 id="cantidad_ventas">0</h3>
+                <p>Número de Ventas</p>
+            </div>
+            <div class="resumen-card">
+                <h3 id="promedio">0</h3>
+                <p>Ticket Promedio</p>
+            </div>
+        </div>
+        
+        <div id="tabla_ventas">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Folio</th><th>Cliente</th><th>Fecha</th><th>Subtotal</th><th>ITBIS</th><th>Total</th><th>Usuario</th></tr>
+                </thead>
+                <tbody id="ventas-body"></tbody>
+            </table>
+        </div>
+        
+        <div id="top-productos" class="top-productos">
+            <h2>🏆 Top 10 Productos más vendidos</h2>
+            <ul id="top-productos-lista"></ul>
+        </div>
+    </div>
+
+    <script>
+        function cargarReporte() {
+            let inicio = document.getElementById('fecha_inicio').value;
+            let fin = document.getElementById('fecha_fin').value;
+            if (!inicio || !fin) {
+                alert('Seleccione ambas fechas');
+                return;
+            }
+            
+            fetch(`/api/ventas-por-fecha/?fecha_inicio=${inicio}&fecha_fin=${fin}`)
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('total_ventas').innerHTML = `$${data.total_ventas.toFixed(2)}`;
+                    document.getElementById('cantidad_ventas').innerHTML = data.cantidad_ventas;
+                    let promedio = data.total_ventas / data.cantidad_ventas;
+                    document.getElementById('promedio').innerHTML = `$${promedio.toFixed(2)}`;
+                    
+                    let tbody = document.getElementById('ventas-body');
+                    tbody.innerHTML = '';
+                    data.ventas.forEach(v => {
+                        let fila = `<tr>
+                            <td>${v.id}</td>
+                            <td>${v.folio}</td>
+                            <td>${v.cliente}</td>
+                            <td>${v.fecha}</td>
+                            <td>$${v.subtotal.toFixed(2)}</td>
+                            <td>$${v.itbis.toFixed(2)}</td>
+                            <td>$${v.total.toFixed(2)}</td>
+                            <td>${v.usuario}</td>
+                        </tr>`;
+                        tbody.innerHTML += fila;
+                    });
+                });
+            
+            fetch(`/api/top-productos/?desde=${inicio}&hasta=${fin}`)
+                .then(r => r.json())
+                .then(data => {
+                    let lista = document.getElementById('top-productos-lista');
+                    lista.innerHTML = '';
+                    data.productos.forEach(p => {
+                        lista.innerHTML += `<li>${p.producto__nombre} - ${p.total_cantidad} unidades - $${p.total_venta.toFixed(2)}</li>`;
+                    });
+                });
+        }
+        
+        function exportarExcel() {
+            let inicio = document.getElementById('fecha_inicio').value;
+            let fin = document.getElementById('fecha_fin').value;
+            if (inicio && fin) {
+                window.location.href = `/exportar-excel/?fecha_inicio=${inicio}&fecha_fin=${fin}`;
+            } else {
+                alert('Seleccione fechas primero');
+            }
+        }
+        
+        function cargarCierreCaja() {
+            fetch('/api/cierre-caja/')
+                .then(r => r.json())
+                .then(data => {
+                    alert(`📅 Cierre del día ${data.fecha}\n\n💰 Total Ventas: $${data.total_ventas.toFixed(2)}\n📊 Cantidad Ventas: ${data.cantidad_ventas}`);
+                    let lista = document.getElementById('top-productos-lista');
+                    lista.innerHTML = '<h3>Top productos del día:</h3>';
+                    data.top_productos.forEach(p => {
+                        lista.innerHTML += `<li>${p.producto__nombre} - ${p.total_cantidad} unidades - $${p.total_venta.toFixed(2)}</li>`;
+                    });
+                });
+        }
+        
+        cargarCierreCaja();
+    </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cotizaciones - ATR Point</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { color: #2c3e50; margin-top: 0; }
+        .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px; }
+        .btn-verde { background: #27ae60; }
+        .btn-azul { background: #3498db; }
+        .btn-naranja { background: #e67e22; }
+        .buscar { margin-bottom: 20px; }
+        .buscar input { padding: 10px; width: 300px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .estado-activa { color: #27ae60; font-weight: bold; }
+        .estado-convertida { color: #3498db; font-weight: bold; }
+        .estado-vencida { color: #e74c3c; font-weight: bold; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 600px;
+            max-height: 80%;
+            overflow-y: auto;
+        }
+        .modal-content select, .modal-content input {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px;
+        }
+        .producto-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .producto-item select { flex: 2; }
+        .producto-item input { width: 80px; }
+        .producto-item button { background: #e74c3c; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Cotizaciones</h1>
+        
+        <div class="buscar">
+            <input type="text" id="buscar" placeholder="Buscar por folio o cliente..." onkeyup="buscarCotizacion()">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-verde" onclick="abrirModalCrear()">➕ Nueva Cotización</button>
+            <a href="/dashboard/" class="btn">📊 Dashboard</a>
+            <a href="/venta/" class="btn">🛒 Ventas</a>
+            <a href="/productos/" class="btn">📦 Productos</a>
+            <a href="/clientes/" class="btn">👥 Clientes</a>
+        </div>
+        
+        <div style="overflow-x: auto;">
+            <table id="tabla-cotizaciones">
+                <thead>
+                    <tr><th>ID</th><th>Folio</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
+                </thead>
+                <tbody id="cotizaciones-body">
+                    {% for c in cotizaciones %}
+                    <tr id="cotizacion-{{ c.id }}">
+                        <td>{{ c.id }}</td>
+                        <td>{{ c.folio }}</td>
+                        <td>
+                            {% load l10n %}
+                            {% if c.cliente_id %}
+                                ID: {{ c.cliente_id }}
+                            {% else %}
+                                Cliente general
+                            {% endif %}
+                        </td>
+                        <td>{{ c.fecha|slice:"0:10" }}</td>
+                        <td>${{ c.total|floatformat:2 }}</td>
+                        <td class="estado-{{ c.estado }}">{{ c.estado|upper }}</td>
+                        <td class="acciones">
+                            <a href="/cotizacion-detalle/{{ c.id }}/" class="btn" style="padding: 5px 10px;">👁️ Ver</a>
+                            {% if c.estado == 'activa' %}
+                            <button onclick="convertirVenta({{ c.id }})" class="btn btn-verde" style="padding: 5px 10px;">🔄 Convertir</button>
+                            <button onclick="eliminarCotizacion({{ c.id }})" class="btn" style="padding: 5px 10px; background:#e74c3c;">🗑️ Eliminar</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal para crear cotización -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-titulo">Nueva Cotización</h2>
+            <label>Cliente:</label>
+            <select id="cliente_id">
+                <option value="">Seleccione un cliente...</option>
+                {% for cliente in clientes %}
+                <option value="{{ cliente.id }}">{{ cliente.nombre }}</option>
+                {% endfor %}
+            </select>
+            
+            <label>Productos:</label>
+            <div id="productos-lista">
+                <div class="producto-item">
+                    <select class="producto-select">
+                        <option value="">Seleccione producto...</option>
+                        {% for p in productos %}
+                        <option value="{{ p.id }}" data-precio="{{ p.precio }}">{{ p.nombre }} - ${{ p.precio }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" class="producto-cantidad" placeholder="Cant." value="1" min="1">
+                    <button type="button" onclick="eliminarProductoItem(this)">❌</button>
+                </div>
+            </div>
+            <button type="button" class="btn" onclick="agregarProductoItem()">➕ Agregar producto</button>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-verde" onclick="guardarCotizacion()">Guardar Cotización</button>
+                <button class="btn" onclick="cerrarModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function buscarCotizacion() {
+            let texto = document.getElementById('buscar').value.toLowerCase();
+            let filas = document.querySelectorAll('#cotizaciones-body tr');
+            filas.forEach(fila => {
+                let folio = fila.cells[1].textContent.toLowerCase();
+                let cliente = fila.cells[2].textContent.toLowerCase();
+                fila.style.display = (folio.includes(texto) || cliente.includes(texto)) ? '' : 'none';
+            });
+        }
+
+        function abrirModalCrear() {
+            document.getElementById('cliente_id').value = '';
+            document.getElementById('productos-lista').innerHTML = `
+                <div class="producto-item">
+                    <select class="producto-select">
+                        <option value="">Seleccione producto...</option>
+                        {% for p in productos %}
+                        <option value="{{ p.id }}" data-precio="{{ p.precio }}">{{ p.nombre }} - ${{ p.precio }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" class="producto-cantidad" placeholder="Cant." value="1" min="1">
+                    <button type="button" onclick="eliminarProductoItem(this)">❌</button>
+                </div>
+            `;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function agregarProductoItem() {
+            let div = document.createElement('div');
+            div.className = 'producto-item';
+            div.innerHTML = `
+                <select class="producto-select">
+                    <option value="">Seleccione producto...</option>
+                    {% for p in productos %}
+                    <option value="{{ p.id }}" data-precio="{{ p.precio }}">{{ p.nombre }} - ${{ p.precio }}</option>
+                    {% endfor %}
+                </select>
+                <input type="number" class="producto-cantidad" placeholder="Cant." value="1" min="1">
+                <button type="button" onclick="eliminarProductoItem(this)">❌</button>
+            `;
+            document.getElementById('productos-lista').appendChild(div);
+        }
+
+        function eliminarProductoItem(btn) {
+            btn.parentElement.remove();
+        }
+
+        function guardarCotizacion() {
+            let cliente_id = document.getElementById('cliente_id').value;
+            if (!cliente_id) {
+                alert('Seleccione un cliente');
+                return;
+            }
+            
+            let productos = [];
+            let items = document.querySelectorAll('.producto-item');
+            for (let item of items) {
+                let select = item.querySelector('.producto-select');
+                let producto_id = select.value;
+                let cantidad = item.querySelector('.producto-cantidad').value;
+                let precio = select.options[select.selectedIndex]?.getAttribute('data-precio');
+                
+                if (producto_id && cantidad > 0) {
+                    productos.push({
+                        id: producto_id,
+                        cantidad: cantidad,
+                        precio: precio
+                    });
+                }
+            }
+            
+            if (productos.length === 0) {
+                alert('Agregue al menos un producto');
+                return;
+            }
+            
+            fetch('/cotizacion-crear/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify({
+                    cliente_id: cliente_id,
+                    productos: productos
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    alert('Cotización creada exitosamente');
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            });
+        }
+
+        function convertirVenta(id) {
+            if (confirm('¿Convertir esta cotización en venta?')) {
+                fetch(`/cotizacion-convertir/${id}/`, {
+                    method: 'POST',
+                    headers: {'X-CSRFToken': getCookie('csrftoken')}
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`Venta #${data.venta_id} creada exitosamente`);
+                        location.reload();
+                    } else {
+                        alert('Error: ' + data.error);
+                    }
+                });
+            }
+        }
+
+        function eliminarCotizacion(id) {
+            if (confirm('¿Eliminar esta cotización?')) {
+                fetch(`/cotizacion-eliminar/${id}/`, {
+                    method: 'POST',
+                    headers: {'X-CSRFToken': getCookie('csrftoken')}
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error al eliminar');
+                    }
+                });
+            }
+        }
+
+        function getCookie(name) {
+            let v = "; " + document.cookie;
+            let parts = v.split("; " + name + "=");
+            if (parts.length === 2) return parts.pop().split(";").shift();
+        }
+    </script>
+</body>
+</html>

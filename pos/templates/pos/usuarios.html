@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Usuarios - ATR Point</title>
+    <style>
+        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
+        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { color: #2c3e50; margin-top: 0; }
+        .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px; margin-top: 10px; }
+        .btn-verde { background: #27ae60; }
+        .btn-rojo { background: #e74c3c; }
+        .btn-azul { background: #3498db; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .activo { color: #27ae60; font-weight: bold; }
+        .inactivo { color: #e74c3c; font-weight: bold; background-color: #f9e6e6; }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 400px;
+        }
+        .modal-content input, .modal-content select {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>👥 Usuarios</h1>
+        
+        <div style="margin-bottom: 20px;">
+            <button class="btn btn-verde" onclick="abrirModalAgregar()">➕ Nuevo Usuario</button>
+            <a href="/dashboard/" class="btn">📊 Dashboard</a>
+            <a href="/venta/" class="btn">🛒 Ventas</a>
+        </div>
+        
+        <div style="overflow-x: auto;">
+            <table id="tabla-usuarios">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Usuario</th>
+                        <th>Nombre Completo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Fecha Creación</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="usuarios-body">
+                    {% for u in usuarios %}
+                    <tr id="usuario-{{ u.id }}" class="{% if not u.activo %}inactivo{% endif %}">
+                        <td>{{ u.id }}</td>
+                        <td><strong>{{ u.nombre_usuario }}</strong>{% if not u.activo %} <span style="color:red">(Inactivo)</span>{% endif %}</td>
+                        <td>{{ u.nombre_completo }}</td>
+                        <td>
+                            {% if u.rol == 'admin' %}
+                                <span style="color:#e74c3c">👑 Administrador</span>
+                            {% elif u.rol == 'vendedor' %}
+                                <span style="color:#3498db">🛒 Vendedor</span>
+                            {% else %}
+                                <span style="color:#27ae60">💰 Cajero</span>
+                            {% endif %}
+                        </td>
+                        <td class="{% if u.activo %}activo{% else %}inactivo{% endif %}">
+                            {% if u.activo %}✅ Activo{% else %}❌ Inactivo{% endif %}
+                        </td>
+                        <td>{{ u.fecha_creacion|slice:"0:10" }}<br><small>{{ u.fecha_creacion|slice:"11:16" }}</small></td>
+                        <td class="acciones">
+                            <button onclick="editarUsuario({{ u.id }})" class="btn-azul" style="padding:5px 10px;">✏️ Editar</button>
+                            <button onclick="eliminarUsuario({{ u.id }})" class="btn-rojo" style="padding:5px 10px;">🗑️ Eliminar</button>
+                            <button onclick="cambiarEstado({{ u.id }})" class="btn" style="padding:5px 10px;">
+                                {% if u.activo %}🔴 Desactivar{% else %}🟢 Activar{% endif %}
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal para agregar/editar usuario -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-titulo">Agregar Usuario</h2>
+            <input type="hidden" id="usuario-id">
+            <label>Nombre de usuario:</label>
+            <input type="text" id="nombre_usuario" placeholder="Usuario" required>
+            <label>Nombre completo:</label>
+            <input type="text" id="nombre_completo" placeholder="Nombre completo" required>
+            <label>Contraseña:</label>
+            <input type="password" id="contrasena" placeholder="Contraseña">
+            <label>Rol:</label>
+            <select id="rol">
+                <option value="admin">Administrador</option>
+                <option value="vendedor">Vendedor</option>
+                <option value="cajero">Cajero</option>
+            </select>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-verde" onclick="guardarUsuario()">Guardar</button>
+                <button class="btn" onclick="cerrarModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function abrirModalAgregar() {
+            document.getElementById('modal-titulo').textContent = 'Agregar Usuario';
+            document.getElementById('usuario-id').value = '';
+            document.getElementById('nombre_usuario').value = '';
+            document.getElementById('nombre_completo').value = '';
+            document.getElementById('contrasena').value = '';
+            document.getElementById('rol').value = 'vendedor';
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function editarUsuario(id) {
+            let fila = document.getElementById(`usuario-${id}`);
+            let nombre_usuario = fila.cells[1].textContent.trim().split(' ')[0];
+            let nombre_completo = fila.cells[2].textContent;
+            let rol_text = fila.cells[3].textContent;
+            let rol = 'vendedor';
+            if (rol_text.includes('Administrador')) rol = 'admin';
+            else if (rol_text.includes('Cajero')) rol = 'cajero';
+            
+            document.getElementById('modal-titulo').textContent = 'Editar Usuario';
+            document.getElementById('usuario-id').value = id;
+            document.getElementById('nombre_usuario').value = nombre_usuario;
+            document.getElementById('nombre_completo').value = nombre_completo;
+            document.getElementById('contrasena').value = '';
+            document.getElementById('rol').value = rol;
+            document.getElementById('modal').classList.add('active');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('active');
+        }
+
+        function guardarUsuario() {
+            let id = document.getElementById('usuario-id').value;
+            let url = id ? `/usuario-editar/${id}/` : '/usuario-agregar/';
+            let datos = {
+                nombre_usuario: document.getElementById('nombre_usuario').value,
+                nombre_completo: document.getElementById('nombre_completo').value,
+                contrasena: document.getElementById('contrasena').value,
+                rol: document.getElementById('rol').value
+            };
+            
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(datos)
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            });
+        }
+
+        function eliminarUsuario(id) {
+            if (confirm('¿Eliminar este usuario permanentemente?')) {
+                fetch(`/usuario-eliminar/${id}/`, {
+                    method: 'POST',
+                    headers: {'X-CSRFToken': getCookie('csrftoken')}
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Error al eliminar');
+                    }
+                });
+            }
+        }
+
+        function cambiarEstado(id) {
+            fetch(`/usuario-cambiar-estado/${id}/`, {
+                method: 'POST',
+                headers: {'X-CSRFToken': getCookie('csrftoken')}
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error al cambiar estado');
+                }
+            });
+        }
+
+        function getCookie(name) {
+            let v = "; " + document.cookie;
+            let parts = v.split("; " + name + "=");
+            if (parts.length === 2) return parts.pop().split(";").shift();
+        }
+    </script>
+</body>
+</html>
