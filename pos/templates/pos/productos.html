@@ -1,187 +1,568 @@
 <!DOCTYPE html>
-<html>
+<html lang="es">
 <head>
-    <title>Productos - ATR Point</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - ATR POINT</title>
     <style>
-        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
-        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
-        h1 { color: #2c3e50; margin-top: 0; }
-        .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px; }
-        .btn-verde { background: #27ae60; }
-        .buscar { margin-bottom: 20px; }
-        .buscar input { padding: 10px; width: 300px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
-        .acciones button { padding: 5px 10px; margin: 2px; cursor: pointer; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 24px;
+        }
+        .btn-volver {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+        }
+        .btn-volver:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #219a52;
+            transform: translateY(-1px);
+        }
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+        .btn-info:hover {
+            background: #2980b9;
+        }
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        .busqueda {
+            margin-bottom: 20px;
+        }
+        .busqueda input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .tabla-container {
+            background: white;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .acciones button {
+            margin: 0 2px;
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        .text-success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        .text-danger {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        /* Modal */
         .modal {
             display: none;
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             background: rgba(0,0,0,0.5);
+            z-index: 1000;
             justify-content: center;
             align-items: center;
         }
-        .modal.active { display: flex; }
         .modal-content {
             background: white;
-            padding: 20px;
-            border-radius: 10px;
-            width: 400px;
+            border-radius: 15px;
+            padding: 25px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
         }
-        .modal-content input, .modal-content select {
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+        .modal-header h2 {
+            color: #2c3e50;
+        }
+        .close {
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+        .close:hover {
+            color: #333;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .form-group input, .form-group select {
             width: 100%;
-            padding: 8px;
-            margin: 5px 0 15px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+        .form-row .form-group {
+            flex: 1;
+        }
+        .ganancia-preview {
+            background: #e8f4fd;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        @media (max-width: 768px) {
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>📦 Productos</h1>
-        
-        <div class="buscar">
-            <input type="text" id="buscar" placeholder="Buscar por nombre..." onkeyup="buscarProducto()">
+        <div class="header">
+            <h1>📦 Productos</h1>
+            <a href="/dashboard/" class="btn-volver">📊 Dashboard</a>
         </div>
-        
-        <div style="margin-bottom: 20px;">
-            <button class="btn btn-verde" onclick="abrirModalAgregar()">➕ Nuevo Producto</button>
-            <a href="/dashboard/" class="btn">📊 Dashboard</a>
-            <a href="/venta/" class="btn">🛒 Ventas</a>
+
+        <div class="top-bar">
+            <div>
+                <button class="btn btn-success" onclick="abrirModalAgregar()">➕ Agregar Producto</button>
+                <button class="btn btn-info" onclick="cargarProductos()">🔄 Actualizar</button>
+            </div>
+            <div class="busqueda">
+                <input type="text" id="busqueda" placeholder="🔍 Buscar producto por nombre..." autocomplete="off">
+            </div>
         </div>
-        
-        <div style="overflow-x: auto;">
+
+        <div class="tabla-container">
             <table id="tabla-productos">
                 <thead>
-                    <tr><th>ID</th><th>Nombre</th><th>Precio</th><th>Stock</th><th>Stock Mínimo</th><th>Acciones</th></tr>
-                </thead>
-                <tbody id="productos-body">
-                    {% for p in productos %}
-                    <tr id="producto-{{ p.id }}">
-                        <td>{{ p.id }}</td>
-                        <td>{{ p.nombre }}</td>
-                        <td>${{ p.precio }}</td>
-                        <td>{{ p.stock }}</td>
-                        <td>{{ p.stock_minimo|default:"0" }}</td>
-                        <td class="acciones">
-                            <button onclick="editarProducto({{ p.id }}, '{{ p.nombre }}', {{ p.precio }}, {{ p.stock }}, {{ p.stock_minimo|default:0 }})">✏️</button>
-                            <button onclick="eliminarProducto({{ p.id }})">🗑️</button>
-                        </td>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Precio Costo (RD$)</th>
+                        <th>Precio Venta (RD$)</th>
+                        <th>Ganancia (RD$)</th>
+                        <th>Stock</th>
+                        <th>Stock Mínimo</th>
+                        <th>Acciones</th>
                     </tr>
-                    {% endfor %}
+                </thead>
+                <tbody id="productos-tbody">
+                    <tr><td colspan="8" style="text-align: center;">Cargando productos...</td></tr>
                 </tbody>
             </table>
         </div>
     </div>
 
-    <!-- Modal -->
-    <div id="modal" class="modal">
+    <!-- Modal Agregar Producto -->
+    <div id="modal-agregar" class="modal">
         <div class="modal-content">
-            <h2 id="modal-titulo">Agregar Producto</h2>
-            <input type="hidden" id="producto-id">
-            <label>Nombre:</label>
-            <input type="text" id="nombre" placeholder="Nombre del producto">
-            <label>Precio:</label>
-            <input type="number" id="precio" step="0.01" placeholder="Precio">
-            <label>Stock:</label>
-            <input type="number" id="stock" placeholder="Cantidad en stock">
-            <label>Stock mínimo (alerta):</label>
-            <input type="number" id="stock_minimo" placeholder="Ej: 10" value="0">
-            <label>Código de barras:</label>
-            <input type="text" id="codigo_barras" placeholder="Código de barras (opcional)">
-            <div style="margin-top: 20px;">
-                <button class="btn btn-verde" onclick="guardarProducto()">Guardar</button>
-                <button class="btn" onclick="cerrarModal()">Cancelar</button>
+            <div class="modal-header">
+                <h2>➕ Agregar Producto</h2>
+                <span class="close" onclick="cerrarModal('modal-agregar')">&times;</span>
             </div>
+            <form id="form-agregar">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Nombre del producto *</label>
+                    <input type="text" id="agregar-nombre" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Precio de Costo (RD$)</label>
+                        <input type="number" step="0.01" id="agregar-costo" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio de Venta (RD$) *</label>
+                        <input type="number" step="0.01" id="agregar-precio" required>
+                    </div>
+                </div>
+                <div class="ganancia-preview" id="agregar-ganancia-preview">
+                    Ganancia estimada: RD$ 0.00
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Stock</label>
+                        <input type="number" id="agregar-stock" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Mínimo (alerta)</label>
+                        <input type="number" id="agregar-stock-minimo" value="5">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Código de barras</label>
+                    <input type="text" id="agregar-codigo" placeholder="Opcional">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-agregar')">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Editar Producto -->
+    <div id="modal-editar" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Editar Producto</h2>
+                <span class="close" onclick="cerrarModal('modal-editar')">&times;</span>
+            </div>
+            <form id="form-editar">
+                {% csrf_token %}
+                <input type="hidden" id="editar-id">
+                <div class="form-group">
+                    <label>Nombre del producto *</label>
+                    <input type="text" id="editar-nombre" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Precio de Costo (RD$)</label>
+                        <input type="number" step="0.01" id="editar-costo" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label>Precio de Venta (RD$) *</label>
+                        <input type="number" step="0.01" id="editar-precio" required>
+                    </div>
+                </div>
+                <div class="ganancia-preview" id="editar-ganancia-preview">
+                    Ganancia estimada: RD$ 0.00
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Stock</label>
+                        <input type="number" id="editar-stock">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Mínimo (alerta)</label>
+                        <input type="number" id="editar-stock-minimo">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Código de barras</label>
+                    <input type="text" id="editar-codigo" placeholder="Opcional">
+                </div>
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                    <button type="button" class="btn btn-secondary" onclick="cerrarModal('modal-editar')">Cancelar</button>
+                    <button type="submit" class="btn btn-warning">Guardar Cambios</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <script>
-        function buscarProducto() {
-            let texto = document.getElementById('buscar').value.toLowerCase();
-            let filas = document.querySelectorAll('#productos-body tr');
-            filas.forEach(fila => {
-                let nombre = fila.cells[1].textContent.toLowerCase();
-                fila.style.display = nombre.includes(texto) ? '' : 'none';
-            });
-        }
+        let productosGlobales = [];
 
-        function abrirModalAgregar() {
-            document.getElementById('modal-titulo').textContent = 'Agregar Producto';
-            document.getElementById('producto-id').value = '';
-            document.getElementById('nombre').value = '';
-            document.getElementById('precio').value = '';
-            document.getElementById('stock').value = '';
-            document.getElementById('stock_minimo').value = '0';
-            document.getElementById('codigo_barras').value = '';
-            document.getElementById('modal').classList.add('active');
-        }
-
-        function editarProducto(id, nombre, precio, stock, stock_minimo) {
-            document.getElementById('modal-titulo').textContent = 'Editar Producto';
-            document.getElementById('producto-id').value = id;
-            document.getElementById('nombre').value = nombre;
-            document.getElementById('precio').value = precio;
-            document.getElementById('stock').value = stock;
-            document.getElementById('stock_minimo').value = stock_minimo;
-            document.getElementById('modal').classList.add('active');
-        }
-
-        function cerrarModal() {
-            document.getElementById('modal').classList.remove('active');
-        }
-
-        function guardarProducto() {
-            let id = document.getElementById('producto-id').value;
-            let url = id ? `/producto-editar/${id}/` : '/producto-agregar/';
-            let datos = {
-                nombre: document.getElementById('nombre').value,
-                precio: document.getElementById('precio').value,
-                stock: document.getElementById('stock').value,
-                stock_minimo: document.getElementById('stock_minimo').value,
-                codigo_barras: document.getElementById('codigo_barras').value
-            };
-            
-            fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': getCookie('csrftoken')
-                },
-                body: JSON.stringify(datos)
-            })
-            .then(r => r.json())
-            .then(data => {
-                if (data.success) {
-                    location.reload();
-                } else {
-                    alert('Error: ' + data.error);
-                }
-            });
-        }
-
-        function eliminarProducto(id) {
-            if (confirm('¿Eliminar este producto?')) {
-                fetch(`/producto-eliminar/${id}/`, {
-                    method: 'POST',
-                    headers: {'X-CSRFToken': getCookie('csrftoken')}
-                })
-                .then(r => r.json())
-                .then(data => {
-                    if (data.success) {
-                        document.getElementById(`producto-${id}`).remove();
-                    } else {
-                        alert('Error al eliminar');
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
                     }
-                });
+                }
+            }
+            return cookieValue;
+        }
+
+        const csrftoken = getCookie('csrftoken');
+
+        function calcularGananciaPreview(tipo) {
+            let costo, precio;
+            if (tipo === 'agregar') {
+                costo = parseFloat(document.getElementById('agregar-costo').value) || 0;
+                precio = parseFloat(document.getElementById('agregar-precio').value) || 0;
+            } else {
+                costo = parseFloat(document.getElementById('editar-costo').value) || 0;
+                precio = parseFloat(document.getElementById('editar-precio').value) || 0;
+            }
+            const ganancia = precio - costo;
+            const previewDiv = document.getElementById(`${tipo}-ganancia-preview`);
+            if (ganancia >= 0) {
+                previewDiv.innerHTML = `💰 Ganancia estimada: RD$ ${ganancia.toFixed(2)}`;
+                previewDiv.style.color = '#27ae60';
+            } else {
+                previewDiv.innerHTML = `⚠️ Ganancia negativa: RD$ ${ganancia.toFixed(2)}`;
+                previewDiv.style.color = '#e74c3c';
             }
         }
 
-        function getCookie(name) {
-            let v = "; " + document.cookie;
-            let parts = v.split("; " + name + "=");
-            if (parts.length === 2) return parts.pop().split(";").shift();
+        async function cargarProductos() {
+            try {
+                const response = await fetch('/buscar-producto/?codigo=todos');
+                const data = await response.json();
+                if (data.multiples) {
+                    productosGlobales = data.resultados;
+                    mostrarTabla(productosGlobales);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('productos-tbody').innerHTML = '<tr><td colspan="8" style="text-align: center; color: red;">Error al cargar productos</td></tr>';
+            }
         }
+
+        function mostrarTabla(productos) {
+            const tbody = document.getElementById('productos-tbody');
+            if (productos.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No hay productos registrados</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = productos.map(p => {
+                const ganancia = (p.precio - (p.precio_costo || 0));
+                const gananciaClase = ganancia >= 0 ? 'text-success' : 'text-danger';
+                const stockClase = p.stock <= (p.stock_minimo || 5) ? 'text-danger' : '';
+                return `
+                    <tr>
+                        <td>${p.id}</td>
+                        <td><strong>${p.nombre}</strong></td>
+                        <td>RD$ ${(p.precio_costo || 0).toFixed(2)}</td>
+                        <td>RD$ ${p.precio.toFixed(2)}</td>
+                        <td class="${gananciaClase}">RD$ ${ganancia.toFixed(2)}</td>
+                        <td class="${stockClase}">${p.stock}</td>
+                        <td>${p.stock_minimo || 5}</td>
+                        <td class="acciones">
+                            <button class="btn btn-warning" onclick="editarProducto(${p.id})" style="padding: 5px 10px;">✏️</button>
+                            <button class="btn btn-danger" onclick="eliminarProducto(${p.id}, '${p.nombre}')" style="padding: 5px 10px;">🗑️</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        document.getElementById('busqueda').addEventListener('input', function(e) {
+            const texto = e.target.value.toLowerCase();
+            if (texto.length < 2) {
+                mostrarTabla(productosGlobales);
+                return;
+            }
+            const filtrados = productosGlobales.filter(p => p.nombre.toLowerCase().includes(texto));
+            mostrarTabla(filtrados);
+        });
+
+        function abrirModalAgregar() {
+            document.getElementById('form-agregar').reset();
+            document.getElementById('agregar-costo').value = 0;
+            document.getElementById('agregar-precio').value = 0;
+            document.getElementById('agregar-stock').value = 0;
+            document.getElementById('agregar-stock-minimo').value = 5;
+            calcularGananciaPreview('agregar');
+            document.getElementById('modal-agregar').style.display = 'flex';
+        }
+
+        document.getElementById('form-agregar').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const data = {
+                nombre: document.getElementById('agregar-nombre').value,
+                precio_costo: parseFloat(document.getElementById('agregar-costo').value) || 0,
+                precio: parseFloat(document.getElementById('agregar-precio').value),
+                stock: parseInt(document.getElementById('agregar-stock').value) || 0,
+                stock_minimo: parseInt(document.getElementById('agregar-stock-minimo').value) || 5,
+                codigo_barras: document.getElementById('agregar-codigo').value
+            };
+
+            try {
+                const response = await fetch('/producto-agregar/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Producto agregado correctamente');
+                    cerrarModal('modal-agregar');
+                    cargarProductos();
+                } else {
+                    alert('❌ Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('❌ Error al guardar el producto');
+            }
+        });
+
+        async function editarProducto(id) {
+            const producto = productosGlobales.find(p => p.id === id);
+            if (!producto) return;
+
+            document.getElementById('editar-id').value = producto.id;
+            document.getElementById('editar-nombre').value = producto.nombre;
+            document.getElementById('editar-costo').value = producto.precio_costo || 0;
+            document.getElementById('editar-precio').value = producto.precio;
+            document.getElementById('editar-stock').value = producto.stock;
+            document.getElementById('editar-stock-minimo').value = producto.stock_minimo || 5;
+            document.getElementById('editar-codigo').value = producto.codigo_barras || '';
+            calcularGananciaPreview('editar');
+
+            document.getElementById('modal-editar').style.display = 'flex';
+        }
+
+        document.getElementById('form-editar').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('editar-id').value;
+            const data = {
+                nombre: document.getElementById('editar-nombre').value,
+                precio_costo: parseFloat(document.getElementById('editar-costo').value) || 0,
+                precio: parseFloat(document.getElementById('editar-precio').value),
+                stock: parseInt(document.getElementById('editar-stock').value) || 0,
+                stock_minimo: parseInt(document.getElementById('editar-stock-minimo').value) || 5,
+                codigo_barras: document.getElementById('editar-codigo').value
+            };
+
+            try {
+                const response = await fetch(`/producto-editar/${id}/`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrftoken },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Producto actualizado correctamente');
+                    cerrarModal('modal-editar');
+                    cargarProductos();
+                } else {
+                    alert('❌ Error: ' + result.error);
+                }
+            } catch (error) {
+                alert('❌ Error al actualizar el producto');
+            }
+        });
+
+        async function eliminarProducto(id, nombre) {
+            if (!confirm(`¿Eliminar el producto "${nombre}"?`)) return;
+            try {
+                const response = await fetch(`/producto-eliminar/${id}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': csrftoken }
+                });
+                const result = await response.json();
+                if (result.success) {
+                    alert('✅ Producto eliminado');
+                    cargarProductos();
+                } else {
+                    alert('❌ Error al eliminar');
+                }
+            } catch (error) {
+                alert('❌ Error al eliminar');
+            }
+        }
+
+        function cerrarModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        cargarProductos();
     </script>
 </body>
 </html>

@@ -1,18 +1,6 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Detalle Cotización - ATR Point</title>
-    <style>
-        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
-        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
-        h1 { color: #2c3e50; }
-        .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-top: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
-        .total { text-align: right; font-size: 1.2em; margin-top: 20px; }
-    </style>
-</head>
-<body>
+{% extends 'pos/base.html' %}
+
+{% block content %}
     <div class="container">
         <h1>📄 Cotización {{ cotizacion.folio }}</h1>
         <p><strong>Fecha:</strong> {{ cotizacion.fecha }}</p>
@@ -21,7 +9,9 @@
         
         <h2>Productos</h2>
         <table>
-            <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr></thead>
+            <thead>
+                <tr><th>Producto</th><th>Cantidad</th><th>Precio</th><th>Subtotal</th></tr>
+            </thead>
             <tbody>
                 {% for p in productos %}
                 <tr>
@@ -40,7 +30,24 @@
             <h3>Total: ${{ cotizacion.total|floatformat:2 }}</h3>
         </div>
         
-        <a href="/cotizaciones/" class="btn">← Volver a Cotizaciones</a>
+        <div style="margin-top: 20px;">
+            <button onclick="imprimirCotizacion()" class="btn" style="background: #27ae60;">🖨️ Imprimir Cotización</button>
+            <a href="/cotizaciones/" class="btn">← Volver a Cotizaciones</a>
+        </div>
     </div>
-</body>
-</html>
+
+    <style>
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
+        h1 { color: #2c3e50; }
+        .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .total { text-align: right; font-size: 1.2em; margin-top: 20px; }
+    </style>
+
+    <script>
+        function imprimirCotizacion() {
+            window.print();
+        }
+    </script>
+{% endblock %}

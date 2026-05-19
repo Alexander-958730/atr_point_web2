@@ -1,0 +1,54 @@
+{% extends 'pos/base.html' %}
+
+{% block content %}
+    <h1>🏪 Bienvenido a ATR Point</h1>
+    <p>Seleccione un módulo en el menú superior para comenzar.</p>
+    
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px;">
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>🛒 Punto de Venta</h3>
+            <p>Registra ventas rápidamente</p>
+            <a href="/venta/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a Venta</a>
+        </div>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>📊 Dashboard</h3>
+            <p>Visualiza resúmenes y estadísticas</p>
+            <a href="/dashboard/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a Dashboard</a>
+        </div>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>📦 Productos</h3>
+            <p>Gestiona tu inventario</p>
+            <a href="/productos/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a Productos</a>
+        </div>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>👥 Clientes</h3>
+            <p>Administra tus clientes</p>
+            <a href="/clientes/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a Clientes</a>
+        </div>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>📋 Cotizaciones</h3>
+            <p>Crea y convierte cotizaciones</p>
+            <a href="/cotizaciones/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a Cotizaciones</a>
+        </div>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>📄 NCF DGII</h3>
+            <p>Control de comprobantes fiscales</p>
+            <a href="/ncf/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a NCF</a>
+        </div>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>📈 Reportes</h3>
+            <p>Análisis de ventas y ganancias</p>
+            <a href="/reportes/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a Reportes</a>
+        </div>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>💰 Gastos</h3>
+            <p>Controla tus gastos</p>
+            <a href="/gastos/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a Gastos</a>
+        </div>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 10px; text-align: center;">
+            <h3>👤 Usuarios</h3>
+            <p>Gestiona usuarios y roles</p>
+            <a href="/usuarios/" style="background: #2c3e50; color: white; padding: 10px; display: inline-block; text-decoration: none; border-radius: 5px;">Ir a Usuarios</a>
+        </div>
+    </div>
+{% endblock %}

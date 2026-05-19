@@ -1,11 +1,84 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Usuarios - ATR Point</title>
+{% extends 'pos/base.html' %}
+
+{% block content %}
+    <h1>👥 Usuarios</h1>
+    
+    <div style="margin-bottom: 20px;">
+        <button class="btn btn-verde" onclick="abrirModalAgregar()">➕ Nuevo Usuario</button>
+        <a href="/dashboard/" class="btn">📊 Dashboard</a>
+        <a href="/venta/" class="btn">🛒 Ventas</a>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table id="tabla-usuarios">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Nombre Completo</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Fecha Creación</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="usuarios-body">
+                {% for u in usuarios %}
+                <tr id="usuario-{{ u.id }}" class="{% if not u.activo %}inactivo{% endif %}">
+                    <td>{{ u.id }}</td>
+                    <td><strong>{{ u.nombre_usuario }}</strong>{% if not u.activo %} <span style="color:red">(Inactivo)</span>{% endif %}</td>
+                    <td>{{ u.nombre_completo }}</td>
+                    <td>
+                        {% if u.rol == 'admin' %}
+                            <span style="color:#e74c3c">👑 Administrador</span>
+                        {% elif u.rol == 'vendedor' %}
+                            <span style="color:#3498db">🛒 Vendedor</span>
+                        {% else %}
+                            <span style="color:#27ae60">💰 Cajero</span>
+                        {% endif %}
+                    </td>
+                    <td class="{% if u.activo %}activo{% else %}inactivo{% endif %}">
+                        {% if u.activo %}✅ Activo{% else %}❌ Inactivo{% endif %}
+                    </td>
+                    <td>{{ u.fecha_creacion|slice:"0:10" }}<br><small>{{ u.fecha_creacion|slice:"11:16" }}</small></td>
+                    <td class="acciones">
+                        <button onclick="editarUsuario({{ u.id }})" class="btn-azul" style="padding:5px 10px;">✏️ Editar</button>
+                        <button onclick="eliminarUsuario({{ u.id }})" class="btn-rojo" style="padding:5px 10px;">🗑️ Eliminar</button>
+                        <button onclick="cambiarEstado({{ u.id }})" class="btn" style="padding:5px 10px;">
+                            {% if u.activo %}🔴 Desactivar{% else %}🟢 Activar{% endif %}
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal para agregar/editar usuario -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-titulo">Agregar Usuario</h2>
+            <input type="hidden" id="usuario-id">
+            <label>Nombre de usuario:</label>
+            <input type="text" id="nombre_usuario" placeholder="Usuario" required>
+            <label>Nombre completo:</label>
+            <input type="text" id="nombre_completo" placeholder="Nombre completo" required>
+            <label>Contraseña:</label>
+            <input type="password" id="contrasena" placeholder="Contraseña">
+            <label>Rol:</label>
+            <select id="rol">
+                <option value="admin">Administrador</option>
+                <option value="vendedor">Vendedor</option>
+                <option value="cajero">Cajero</option>
+            </select>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-verde" onclick="guardarUsuario()">Guardar</button>
+                <button class="btn" onclick="cerrarModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
     <style>
-        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
-        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
-        h1 { color: #2c3e50; margin-top: 0; }
         .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px; margin-top: 10px; }
         .btn-verde { background: #27ae60; }
         .btn-rojo { background: #e74c3c; }
@@ -36,87 +109,8 @@
             padding: 8px;
             margin: 5px 0 15px;
         }
+        .acciones button { margin: 0 2px; }
     </style>
-</head>
-<body>
-    <div class="container">
-        <h1>👥 Usuarios</h1>
-        
-        <div style="margin-bottom: 20px;">
-            <button class="btn btn-verde" onclick="abrirModalAgregar()">➕ Nuevo Usuario</button>
-            <a href="/dashboard/" class="btn">📊 Dashboard</a>
-            <a href="/venta/" class="btn">🛒 Ventas</a>
-        </div>
-        
-        <div style="overflow-x: auto;">
-            <table id="tabla-usuarios">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Usuario</th>
-                        <th>Nombre Completo</th>
-                        <th>Rol</th>
-                        <th>Estado</th>
-                        <th>Fecha Creación</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="usuarios-body">
-                    {% for u in usuarios %}
-                    <tr id="usuario-{{ u.id }}" class="{% if not u.activo %}inactivo{% endif %}">
-                        <td>{{ u.id }}</td>
-                        <td><strong>{{ u.nombre_usuario }}</strong>{% if not u.activo %} <span style="color:red">(Inactivo)</span>{% endif %}</td>
-                        <td>{{ u.nombre_completo }}</td>
-                        <td>
-                            {% if u.rol == 'admin' %}
-                                <span style="color:#e74c3c">👑 Administrador</span>
-                            {% elif u.rol == 'vendedor' %}
-                                <span style="color:#3498db">🛒 Vendedor</span>
-                            {% else %}
-                                <span style="color:#27ae60">💰 Cajero</span>
-                            {% endif %}
-                        </td>
-                        <td class="{% if u.activo %}activo{% else %}inactivo{% endif %}">
-                            {% if u.activo %}✅ Activo{% else %}❌ Inactivo{% endif %}
-                        </td>
-                        <td>{{ u.fecha_creacion|slice:"0:10" }}<br><small>{{ u.fecha_creacion|slice:"11:16" }}</small></td>
-                        <td class="acciones">
-                            <button onclick="editarUsuario({{ u.id }})" class="btn-azul" style="padding:5px 10px;">✏️ Editar</button>
-                            <button onclick="eliminarUsuario({{ u.id }})" class="btn-rojo" style="padding:5px 10px;">🗑️ Eliminar</button>
-                            <button onclick="cambiarEstado({{ u.id }})" class="btn" style="padding:5px 10px;">
-                                {% if u.activo %}🔴 Desactivar{% else %}🟢 Activar{% endif %}
-                            </button>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Modal para agregar/editar usuario -->
-    <div id="modal" class="modal">
-        <div class="modal-content">
-            <h2 id="modal-titulo">Agregar Usuario</h2>
-            <input type="hidden" id="usuario-id">
-            <label>Nombre de usuario:</label>
-            <input type="text" id="nombre_usuario" placeholder="Usuario" required>
-            <label>Nombre completo:</label>
-            <input type="text" id="nombre_completo" placeholder="Nombre completo" required>
-            <label>Contraseña:</label>
-            <input type="password" id="contrasena" placeholder="Contraseña">
-            <label>Rol:</label>
-            <select id="rol">
-                <option value="admin">Administrador</option>
-                <option value="vendedor">Vendedor</option>
-                <option value="cajero">Cajero</option>
-            </select>
-            <div style="margin-top: 20px;">
-                <button class="btn btn-verde" onclick="guardarUsuario()">Guardar</button>
-                <button class="btn" onclick="cerrarModal()">Cancelar</button>
-            </div>
-        </div>
-    </div>
 
     <script>
         function abrirModalAgregar() {
@@ -217,5 +211,4 @@
             if (parts.length === 2) return parts.pop().split(";").shift();
         }
     </script>
-</body>
-</html>
+{% endblock %}

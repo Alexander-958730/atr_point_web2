@@ -1,0 +1,155 @@
+{% extends 'pos/base.html' %}
+{% load humanize %}
+
+{% block content %}
+<style>
+    .facturas-container { padding: 20px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+    .busqueda { display: flex; gap: 10px; }
+    .busqueda input { padding: 10px; width: 250px; border: 1px solid #ddd; border-radius: 8px; }
+    .busqueda button { padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+    th { background: #2c3e50; color: white; }
+    tr:hover { background: #f5f5f5; }
+    .btn { padding: 5px 10px; border-radius: 5px; text-decoration: none; margin: 0 2px; display: inline-block; }
+    .btn-ver { background: #3498db; color: white; }
+    .btn-devolver { background: #e74c3c; color: white; }
+    .anulada { color: #e74c3c; font-weight: bold; }
+    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; }
+    .badge-anulada { background: #e74c3c; color: white; }
+    .badge-activa { background: #27ae60; color: white; }
+</style>
+
+<div class="facturas-container">
+    <div class="header">
+        <h1>📄 Facturas</h1>
+        <a href="/dashboard/" class="btn" style="background: #2c3e50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px;">← Volver</a>
+    </div>
+    
+    <div class="busqueda">
+        <form method="GET" style="display: flex; gap: 10px;">
+            <input type="text" name="busqueda" placeholder="Buscar por #factura o folio..." value="{{ busqueda }}">
+            <button type="submit">🔍 Buscar</button>
+            {% if busqueda %}
+            <a href="?" style="padding: 10px 20px; background: #95a5a6; color: white; border-radius: 8px; text-decoration: none;">Limpiar</a>
+            {% endif %}
+        </form>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr>
+                    <th># Factura</th>
+                    <th>Folio</th>
+                    <th>Fecha</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in facturas %}
+                <tr {% if f.anulada %}style="opacity: 0.6;"{% endif %}>
+                    <td><strong>#{{ f.numero_factura }}</strong></td>
+                    <td>{{ f.folio|default:"-" }}</td>
+                    <td>{{ f.fecha|date:"d/m/Y H:i" }}</td>
+                    <td>{{ f.cliente.nombre|default:"Cliente Eventual" }}</td>
+                    <td>RD$ {{ f.total|floatformat:2|intcomma }}</td>
+                    <td>
+                        {% if f.anulada %}
+                        <span class="badge badge-anulada">ANULADA</span>
+                        {% else %}
+                        <span class="badge badge-activa">ACTIVA</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="/factura/{{ f.id }}/" class="btn btn-ver" target="_blank">📄 Ver PDF</a>
+                        {% if not f.anulada %}
+                        <button onclick="abrirDevolucion({{ f.id }}, {{ f.numero_factura }})" class="btn btn-devolver">↩️ Devolución</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align: center;">No hay facturas registradas</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal para devolución -->
+<div id="modal-devolucion" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+    <div style="background: white; border-radius: 15px; padding: 30px; width: 400px; text-align: center;">
+        <h2 style="color: #e74c3c; margin-bottom: 20px;">↩️ Devolución de Factura</h2>
+        <p id="devolucion-info" style="margin-bottom: 20px;"></p>
+        <input type="password" id="codigo-secreto" placeholder="Código de administrador" style="width: 100%; padding: 10px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 8px;">
+        <div id="devolucion-error" style="color: red; margin-bottom: 10px; display: none;"></div>
+        <div style="display: flex; gap: 10px;">
+            <button onclick="confirmarDevolucion()" style="flex: 1; background: #e74c3c; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer;">Confirmar Devolución</button>
+            <button onclick="cerrarDevolucion()" style="flex: 1; background: #95a5a6; color: white; border: none; padding: 10px; border-radius: 8px; cursor: pointer;">Cancelar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let facturaIdActual = null;
+    let facturaNumeroActual = null;
+    
+    function abrirDevolucion(id, numero) {
+        facturaIdActual = id;
+        facturaNumeroActual = numero;
+        document.getElementById('devolucion-info').innerHTML = `¿Está seguro de anular la factura <strong>#${numero}</strong>?<br>Los productos volverán al inventario.`;
+        document.getElementById('codigo-secreto').value = '';
+        document.getElementById('devolucion-error').style.display = 'none';
+        document.getElementById('modal-devolucion').style.display = 'flex';
+    }
+    
+    function cerrarDevolucion() {
+        document.getElementById('modal-devolucion').style.display = 'none';
+        facturaIdActual = null;
+    }
+    
+    function confirmarDevolucion() {
+        const codigo = document.getElementById('codigo-secreto').value;
+        if (!codigo) {
+            document.getElementById('devolucion-error').textContent = 'Ingrese el código de administrador';
+            document.getElementById('devolucion-error').style.display = 'block';
+            return;
+        }
+        
+        fetch(`/devolucion/${facturaIdActual}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: `codigo_secreto=${encodeURIComponent(codigo)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.mensaje);
+                location.reload();
+            } else {
+                document.getElementById('devolucion-error').textContent = data.error;
+                document.getElementById('devolucion-error').style.display = 'block';
+            }
+        })
+        .catch(error => {
+            document.getElementById('devolucion-error').textContent = 'Error al procesar la devolución';
+            document.getElementById('devolucion-error').style.display = 'block';
+        });
+    }
+    
+    function getCookie(name) {
+        let v = "; " + document.cookie;
+        let parts = v.split("; " + name + "=");
+        if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+</script>
+{% endblock %}

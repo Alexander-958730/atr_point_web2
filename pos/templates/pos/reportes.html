@@ -1,11 +1,54 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Reportes - ATR Point</title>
+{% extends 'pos/base.html' %}
+
+{% block content %}
+    <h1>📊 Reportes</h1>
+    
+    <div class="filtros">
+        <div>
+            <label>Fecha desde:</label>
+            <input type="date" id="fecha_inicio">
+        </div>
+        <div>
+            <label>Fecha hasta:</label>
+            <input type="date" id="fecha_fin">
+        </div>
+        <div>
+            <button class="btn btn-azul" onclick="cargarReporte()">🔍 Consultar</button>
+            <button class="btn btn-verde" onclick="exportarExcel()">📎 Exportar a Excel</button>
+            <button class="btn" onclick="cargarCierreCaja()">💰 Cierre de Caja</button>
+        </div>
+    </div>
+    
+    <div id="resumen" class="resumen">
+        <div class="resumen-card">
+            <h3 id="total_ventas">0</h3>
+            <p>Total Ventas</p>
+        </div>
+        <div class="resumen-card">
+            <h3 id="cantidad_ventas">0</h3>
+            <p>Número de Ventas</p>
+        </div>
+        <div class="resumen-card">
+            <h3 id="promedio">0</h3>
+            <p>Ticket Promedio</p>
+        </div>
+    </div>
+    
+    <div id="tabla_ventas">
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Folio</th><th>Cliente</th><th>Fecha</th><th>Subtotal</th><th>ITBIS</th><th>Total</th><th>Usuario</th></tr>
+            </thead>
+            <tbody id="ventas-body"></tbody>
+        </table>
+    </div>
+    
+    <div id="top-productos" class="top-productos">
+        <h2>🏆 Top 10 Productos más vendidos</h2>
+        <ul id="top-productos-lista"></ul>
+    </div>
+
     <style>
-        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
-        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
-        h1 { color: #2c3e50; margin-top: 0; }
         .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px; margin-top: 10px; }
         .btn-verde { background: #27ae60; }
         .btn-azul { background: #3498db; }
@@ -21,56 +64,6 @@
         .top-productos ul { list-style: none; padding: 0; }
         .top-productos li { padding: 8px; border-bottom: 1px solid #ddd; }
     </style>
-</head>
-<body>
-    <div class="container">
-        <h1>📊 Reportes</h1>
-        
-        <div class="filtros">
-            <div>
-                <label>Fecha desde:</label>
-                <input type="date" id="fecha_inicio">
-            </div>
-            <div>
-                <label>Fecha hasta:</label>
-                <input type="date" id="fecha_fin">
-            </div>
-            <div>
-                <button class="btn btn-azul" onclick="cargarReporte()">🔍 Consultar</button>
-                <button class="btn btn-verde" onclick="exportarExcel()">📎 Exportar a Excel</button>
-                <button class="btn" onclick="cargarCierreCaja()">💰 Cierre de Caja</button>
-            </div>
-        </div>
-        
-        <div id="resumen" class="resumen">
-            <div class="resumen-card">
-                <h3 id="total_ventas">0</h3>
-                <p>Total Ventas</p>
-            </div>
-            <div class="resumen-card">
-                <h3 id="cantidad_ventas">0</h3>
-                <p>Número de Ventas</p>
-            </div>
-            <div class="resumen-card">
-                <h3 id="promedio">0</h3>
-                <p>Ticket Promedio</p>
-            </div>
-        </div>
-        
-        <div id="tabla_ventas">
-            <table>
-                <thead>
-                    <tr><th>ID</th><th>Folio</th><th>Cliente</th><th>Fecha</th><th>Subtotal</th><th>ITBIS</th><th>Total</th><th>Usuario</th></tr>
-                </thead>
-                <tbody id="ventas-body"></tbody>
-            </table>
-        </div>
-        
-        <div id="top-productos" class="top-productos">
-            <h2>🏆 Top 10 Productos más vendidos</h2>
-            <ul id="top-productos-lista"></ul>
-        </div>
-    </div>
 
     <script>
         function cargarReporte() {
@@ -142,5 +135,4 @@
         
         cargarCierreCaja();
     </script>
-</body>
-</html>
+{% endblock %}

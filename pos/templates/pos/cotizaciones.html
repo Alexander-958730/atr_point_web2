@@ -1,11 +1,89 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Cotizaciones - ATR Point</title>
+{% extends 'pos/base.html' %}
+
+{% block content %}
+    <h1>📋 Cotizaciones</h1>
+    
+    <div class="buscar">
+        <input type="text" id="buscar" placeholder="Buscar por folio o cliente..." onkeyup="buscarCotizacion()">
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <button class="btn btn-verde" onclick="abrirModalCrear()">➕ Nueva Cotización</button>
+        <a href="/dashboard/" class="btn">📊 Dashboard</a>
+        <a href="/venta/" class="btn">🛒 Ventas</a>
+        <a href="/productos/" class="btn">📦 Productos</a>
+        <a href="/clientes/" class="btn">👥 Clientes</a>
+    </div>
+    
+    <div style="overflow-x: auto;">
+        <table id="tabla-cotizaciones">
+            <thead>
+                <tr><th>ID</th><th>Folio</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody id="cotizaciones-body">
+                {% for c in cotizaciones %}
+                <tr id="cotizacion-{{ c.id }}">
+                    <td>{{ c.id }}</td>
+                    <td>{{ c.folio }}</td>
+                    <td>
+                        {% load l10n %}
+                        {% if c.cliente_id %}
+                            ID: {{ c.cliente_id }}
+                        {% else %}
+                            Cliente general
+                        {% endif %}
+                    </td>
+                    <td>{{ c.fecha|slice:"0:10" }}</td>
+                    <td>${{ c.total|floatformat:2 }}</td>
+                    <td class="estado-{{ c.estado }}">{{ c.estado|upper }}</td>
+                    <td class="acciones">
+                        <a href="/cotizacion-detalle/{{ c.id }}/" class="btn" style="padding: 5px 10px;">👁️ Ver</a>
+                        {% if c.estado == 'activa' %}
+                        <button onclick="convertirVenta({{ c.id }})" class="btn btn-verde" style="padding: 5px 10px;">🔄 Convertir</button>
+                        <button onclick="eliminarCotizacion({{ c.id }})" class="btn" style="padding: 5px 10px; background:#e74c3c;">🗑️ Eliminar</button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Modal para crear cotización -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-titulo">Nueva Cotización</h2>
+            <label>Cliente:</label>
+            <select id="cliente_id">
+                <option value="">Seleccione un cliente...</option>
+                {% for cliente in clientes %}
+                <option value="{{ cliente.id }}">{{ cliente.nombre }}</option>
+                {% endfor %}
+            </select>
+            
+            <label>Productos:</label>
+            <div id="productos-lista">
+                <div class="producto-item">
+                    <select class="producto-select">
+                        <option value="">Seleccione producto...</option>
+                        {% for p in productos %}
+                        <option value="{{ p.id }}" data-precio="{{ p.precio }}">{{ p.nombre }} - ${{ p.precio }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" class="producto-cantidad" placeholder="Cant." value="1" min="1">
+                    <button type="button" onclick="eliminarProductoItem(this)">❌</button>
+                </div>
+            </div>
+            <button type="button" class="btn" onclick="agregarProductoItem()">➕ Agregar producto</button>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-verde" onclick="guardarCotizacion()">Guardar Cotización</button>
+                <button class="btn" onclick="cerrarModal()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
     <style>
-        body { font-family: Arial; background: #f0f2f5; margin: 0; padding: 20px; }
-        .container { max-width: 1200px; margin: auto; background: white; padding: 20px; border-radius: 10px; }
-        h1 { color: #2c3e50; margin-top: 0; }
         .btn { display: inline-block; background: #2c3e50; color: white; padding: 8px 15px; text-decoration: none; border-radius: 5px; margin-right: 10px; }
         .btn-verde { background: #27ae60; }
         .btn-azul { background: #3498db; }
@@ -51,91 +129,6 @@
         .producto-item input { width: 80px; }
         .producto-item button { background: #e74c3c; color: white; border: none; padding: 5px 10px; cursor: pointer; border-radius: 5px; }
     </style>
-</head>
-<body>
-    <div class="container">
-        <h1>📋 Cotizaciones</h1>
-        
-        <div class="buscar">
-            <input type="text" id="buscar" placeholder="Buscar por folio o cliente..." onkeyup="buscarCotizacion()">
-        </div>
-        
-        <div style="margin-bottom: 20px;">
-            <button class="btn btn-verde" onclick="abrirModalCrear()">➕ Nueva Cotización</button>
-            <a href="/dashboard/" class="btn">📊 Dashboard</a>
-            <a href="/venta/" class="btn">🛒 Ventas</a>
-            <a href="/productos/" class="btn">📦 Productos</a>
-            <a href="/clientes/" class="btn">👥 Clientes</a>
-        </div>
-        
-        <div style="overflow-x: auto;">
-            <table id="tabla-cotizaciones">
-                <thead>
-                    <tr><th>ID</th><th>Folio</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Estado</th><th>Acciones</th></tr>
-                </thead>
-                <tbody id="cotizaciones-body">
-                    {% for c in cotizaciones %}
-                    <tr id="cotizacion-{{ c.id }}">
-                        <td>{{ c.id }}</td>
-                        <td>{{ c.folio }}</td>
-                        <td>
-                            {% load l10n %}
-                            {% if c.cliente_id %}
-                                ID: {{ c.cliente_id }}
-                            {% else %}
-                                Cliente general
-                            {% endif %}
-                        </td>
-                        <td>{{ c.fecha|slice:"0:10" }}</td>
-                        <td>${{ c.total|floatformat:2 }}</td>
-                        <td class="estado-{{ c.estado }}">{{ c.estado|upper }}</td>
-                        <td class="acciones">
-                            <a href="/cotizacion-detalle/{{ c.id }}/" class="btn" style="padding: 5px 10px;">👁️ Ver</a>
-                            {% if c.estado == 'activa' %}
-                            <button onclick="convertirVenta({{ c.id }})" class="btn btn-verde" style="padding: 5px 10px;">🔄 Convertir</button>
-                            <button onclick="eliminarCotizacion({{ c.id }})" class="btn" style="padding: 5px 10px; background:#e74c3c;">🗑️ Eliminar</button>
-                            {% endif %}
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Modal para crear cotización -->
-    <div id="modal" class="modal">
-        <div class="modal-content">
-            <h2 id="modal-titulo">Nueva Cotización</h2>
-            <label>Cliente:</label>
-            <select id="cliente_id">
-                <option value="">Seleccione un cliente...</option>
-                {% for cliente in clientes %}
-                <option value="{{ cliente.id }}">{{ cliente.nombre }}</option>
-                {% endfor %}
-            </select>
-            
-            <label>Productos:</label>
-            <div id="productos-lista">
-                <div class="producto-item">
-                    <select class="producto-select">
-                        <option value="">Seleccione producto...</option>
-                        {% for p in productos %}
-                        <option value="{{ p.id }}" data-precio="{{ p.precio }}">{{ p.nombre }} - ${{ p.precio }}</option>
-                        {% endfor %}
-                    </select>
-                    <input type="number" class="producto-cantidad" placeholder="Cant." value="1" min="1">
-                    <button type="button" onclick="eliminarProductoItem(this)">❌</button>
-                </div>
-            </div>
-            <button type="button" class="btn" onclick="agregarProductoItem()">➕ Agregar producto</button>
-            
-            <div style="margin-top: 20px;">
-                <button class="btn btn-verde" onclick="guardarCotizacion()">Guardar Cotización</button>
-                <button class="btn" onclick="cerrarModal()">Cancelar</button>
-            </div>
-        </div>
-    </div>
 
     <script>
         function buscarCotizacion() {
@@ -281,5 +274,4 @@
             if (parts.length === 2) return parts.pop().split(";").shift();
         }
     </script>
-</body>
-</html>
+{% endblock %}

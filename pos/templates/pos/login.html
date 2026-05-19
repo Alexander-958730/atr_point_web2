@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Iniciar Sesión - ATR POINT</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 420px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .logo { text-align: center; font-size: 60px; margin-bottom: 20px; }
+        h1 { text-align: center; color: #2c3e50; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #7f8c8d; margin-bottom: 30px; font-size: 14px; }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+        .error { 
+            background: #fee; 
+            color: #c00; 
+            text-align: center; 
+            padding: 10px; 
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .info { 
+            text-align: center; 
+            margin-top: 25px; 
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+            color: #666; 
+            font-size: 12px;
+        }
+        .demo-users {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 15px;
+            font-size: 11px;
+        }
+        .demo-users span {
+            background: #f0f0f0;
+            padding: 3px 8px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">🏪</div>
+        <h1>ATR POINT</h1>
+        <div class="subtitle">Sistema de Ventas Professional</div>
+        
+        <form method="POST">
+            {% csrf_token %}
+            <input type="text" name="usuario" placeholder="👤 Usuario" required autofocus>
+            <input type="password" name="contrasena" placeholder="🔒 Contraseña" required>
+            <button type="submit">INGRESAR</button>
+            
+            {% if error %}
+            <div class="error">{{ error }}</div>
+            {% endif %}
+        </form>
+        
+        <div class="info">
+            <div>Usuarios de prueba:</div>
+            <div class="demo-users">
+                <span>admin / admin123</span>
+                <span>vendedor / vendedor123</span>
+                <span>cajero / cajero123</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

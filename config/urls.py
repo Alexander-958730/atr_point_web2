@@ -1,8 +1,10 @@
 from django.contrib import admin
 from django.urls import path
 from pos import views
+from django.views.generic import TemplateView
 
 urlpatterns = [
+    path('', TemplateView.as_view(template_name='pos/index.html'), name='inicio'),
     path('admin/', admin.site.urls),
     path('venta/', views.punto_venta, name='venta'),
     path('buscar-producto/', views.buscar_producto, name='buscar_producto'),
@@ -29,6 +31,7 @@ urlpatterns = [
     path('api/ventas-por-fecha/', views.api_ventas_por_fecha, name='api_ventas_por_fecha'),
     path('api/cierre-caja/', views.api_cierre_caja, name='api_cierre_caja'),
     path('api/top-productos/', views.api_top_productos, name='api_top_productos'),
+    path('api/clientes/', views.api_clientes, name='api_clientes'),
     path('exportar-excel/', views.exportar_excel, name='exportar_excel'),
     path('gastos/', views.gastos_lista, name='gastos'),
     path('gasto-agregar/', views.gasto_agregar, name='gasto_agregar'),
@@ -40,4 +43,13 @@ urlpatterns = [
     path('usuario-editar/<int:id>/', views.usuario_editar, name='usuario_editar'),
     path('usuario-eliminar/<int:id>/', views.usuario_eliminar, name='usuario_eliminar'),
     path('usuario-cambiar-estado/<int:id>/', views.usuario_cambiar_estado, name='usuario_cambiar_estado'),
+    path('factura/<int:venta_id>/', views.factura_pdf, name='factura_pdf'),
+    path('api/notificar-alertas/', views.notificar_alertas, name='notificar_alertas'),
+    path('verificar/<str:folio>/', views.verificar_factura, name='verificar_factura'),
+    path('auditoria/', views.auditoria_lista, name='auditoria'),
+    path('login/', views.login_view, name='login'),
+    path('logout/', views.logout_view, name='logout'),
+    path('facturas/', views.facturas_lista, name='facturas_lista'),
+    path('devolucion/<int:factura_id>/', views.devolucion_factura, name='devolucion_factura'),
+    path('verificar/<str:folio>/', views.verificar_factura, name='verificar_factura'),
 ]

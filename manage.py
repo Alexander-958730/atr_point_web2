@@ -3,6 +3,11 @@
 import os
 import sys
 
+# Aplicar monkey patch ANTES de cualquier otra importación
+try:
+    import monkey_patch  # type: ignore
+except ImportError:
+    pass
 
 def main():
     """Run administrative tasks."""

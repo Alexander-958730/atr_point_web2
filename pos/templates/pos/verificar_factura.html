@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Verificar Factura - ATR POINT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f4f6f9;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        .card-header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        .card-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .card-body {
+            padding: 25px;
+        }
+        .status-valid {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .status-valid h2 {
+            color: #155724;
+            font-size: 24px;
+        }
+        .status-valid .icon {
+            font-size: 48px;
+        }
+        .status-invalid {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .status-invalid h2 {
+            color: #721c24;
+            font-size: 24px;
+        }
+        .status-invalid .icon {
+            font-size: 48px;
+        }
+        .info-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .info-value {
+            color: #555;
+        }
+        .productos-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .productos-table th {
+            background: #2c3e50;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-size: 12px;
+        }
+        .productos-table td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
+        }
+        .totales {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: right;
+        }
+        .total-line {
+            margin-bottom: 8px;
+        }
+        .total-grande {
+            font-size: 18px;
+            font-weight: bold;
+            color: #28a745;
+            border-top: 2px solid #ddd;
+            padding-top: 8px;
+            margin-top: 8px;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+        .btn {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+        .qr-small {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+        .badge-valid {
+            background: #28a745;
+            color: white;
+        }
+        .badge-invalid {
+            background: #dc3545;
+            color: white;
+        }
+        @media (max-width: 480px) {
+            .card-body {
+                padding: 15px;
+            }
+            .info-row {
+                flex-direction: column;
+                gap: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1>🏪 ATR POINT</h1>
+                <p>Sistema de Verificación de Facturas</p>
+            </div>
+            <div class="card-body">
+                {% if valida %}
+                    <!-- FACTURA VÁLIDA -->
+                    <div class="status-valid">
+                        <div class="icon">✅</div>
+                        <h2>FACTURA VÁLIDA</h2>
+                        <p>Este documento ha sido emitido oficialmente por ATR POINT.</p>
+                    </div>
+                    
+                    <div class="info-section">
+                        <div class="info-row">
+                            <span class="info-label">📄 Número de Factura:</span>
+                            <span class="info-value"><strong>{{ venta.folio }}</strong></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">📅 Fecha de Emisión:</span>
+                            <span class="info-value">{{ venta.fecha|date:"d/m/Y H:i:s" }}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">👤 Cliente:</span>
+                            <span class="info-value">{{ cliente.nombre|default:"Consumidor Final" }}</span>
+                        </div>
+                        {% if cliente.email %}
+                        <div class="info-row">
+                            <span class="info-label">📧 Email:</span>
+                            <span class="info-value">{{ cliente.email }}</span>
+                        </div>
+                        {% endif %}
+                        {% if cliente.telefono %}
+                        <div class="info-row">
+                            <span class="info-label">📞 Teléfono:</span>
+                            <span class="info-value">{{ cliente.telefono }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <h3 style="margin-bottom: 10px;">🛒 Productos:</h3>
+                    <table class="productos-table">
+                        <thead>
+                            <tr>
+                                <th>Cantidad</th>
+                                <th>Producto</th>
+                                <th>Precio Unit.</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in detalles %}
+                            <tr>
+                                <td>{{ d.cantidad|floatformat:0 }}</td>
+                                <td>{{ d.producto.nombre }}</td>
+                                <td>RD$ {{ d.precio_unitario|floatformat:2 }}</td>
+                                <td>RD$ {{ d.subtotal|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    
+                    <div class="totales">
+                        <div class="total-line">Subtotal: RD$ {{ venta.subtotal|floatformat:2 }}</div>
+                        <div class="total-line">ITBIS (18%): RD$ {{ venta.itbis|floatformat:2 }}</div>
+                        <div class="total-line total-grande">TOTAL: RD$ {{ venta.total|floatformat:2 }}</div>
+                    </div>
+                    
+                    <div class="qr-small">
+                        <p style="color: #666; font-size: 12px;">🔒 Documento verificado electrónicamente</p>
+                        <p style="color: #28a745; font-size: 11px; margin-top: 10px;">Este código QR es válido y auténtico</p>
+                    </div>
+                    
+                {% else %}
+                    <!-- FACTURA NO VÁLIDA -->
+                    <div class="status-invalid">
+                        <div class="icon">❌</div>
+                        <h2>FACTURA NO VÁLIDA</h2>
+                        <p>No se encontró ningún documento con el folio proporcionado.</p>
+                    </div>
+                    
+                    <div class="info-section">
+                        <div class="info-row">
+                            <span class="info-label">🔍 Folio Buscado:</span>
+                            <span class="info-value"><strong>{{ folio }}</strong></span>
+                        </div>
+                    </div>
+                    
+                    <div class="qr-small">
+                        <p style="color: #dc3545; font-size: 14px; font-weight: bold;">⚠️ ADVERTENCIA</p>
+                        <p style="color: #666; font-size: 12px;">Este documento NO es válido o ha sido alterado.</p>
+                        <p style="color: #666; font-size: 12px; margin-top: 10px;">Si cree que esto es un error, contacte a ATR POINT.</p>
+                    </div>
+                {% endif %}
+                
+                <div style="text-align: center;">
+                    <a href="/" class="btn">🏠 Ir al sitio web</a>
+                </div>
+            </div>
+            <div class="footer">
+                <p>ATR POINT - Sistema de Ventas Professional</p>
+                <p>República Dominicana | Tel: (829) 841-7850</p>
+                <p>&copy; 2025 Todos los derechos reservados</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

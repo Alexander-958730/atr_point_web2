@@ -1,240 +1,179 @@
-# This is an auto-generated Django model module.
-# You'll have to do the following manually to clean this up:
-#   * Rearrange models' order
-#   * Make sure each model has one field with primary_key=True
-#   * Make sure each ForeignKey and OneToOneField has `on_delete` set to the desired behavior
-#   * Remove `managed = False` lines if you wish to allow Django to create, modify, and delete the table
-# Feel free to rename the models, but don't rename db_table values or field names.
 from django.db import models
 
-
-class Ajustes(models.Model):
-    nombre_negocio = models.TextField(blank=True, null=True)
-    rfc = models.TextField(blank=True, null=True)
-    telefono = models.TextField(blank=True, null=True)
-    direccion = models.TextField(blank=True, null=True)
-    iva_porcentaje = models.FloatField(blank=True, null=True)
-    logo = models.TextField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'ajustes'
-
-
-class Clientes(models.Model):
-    nombre = models.TextField()
-    telefono = models.TextField(blank=True, null=True)
-    email = models.TextField(blank=True, null=True)
-    direccion = models.TextField(blank=True, null=True)
-    fecha_registro = models.TextField(blank=True, null=True)  # This field type is a guess.
+class Usuarios(models.Model):
+    ROLES = [
+        ('admin', 'Administrador'),
+        ('vendedor', 'Vendedor'),
+        ('cajero', 'Cajero'),
+    ]
+    
+    nombre_usuario = models.CharField(max_length=100, unique=True)
+    contrasena = models.CharField(max_length=100)
+    nombre_completo = models.CharField(max_length=200)
+    rol = models.CharField(max_length=50, choices=ROLES, default='vendedor')
+    activo = models.IntegerField(blank=True, null=True, default=1)
+    fecha_creacion = models.DateTimeField(auto_now_add=True, blank=True, null=True)
 
     class Meta:
-        managed = False
-        db_table = 'clientes'
-
-
-class CobrosClientes(models.Model):
-    cuenta = models.ForeignKey('CuentasPorCobrar', models.DO_NOTHING)
-    monto = models.FloatField()
-    fecha_cobro = models.TextField(blank=True, null=True)  # This field type is a guess.
-    metodo_pago = models.TextField(blank=True, null=True)
-    referencia = models.TextField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'cobros_clientes'
-
-
-class Compras(models.Model):
-    folio = models.TextField(unique=True)
-    proveedor = models.ForeignKey('Proveedores', models.DO_NOTHING)
-    fecha = models.TextField(blank=True, null=True)  # This field type is a guess.
-    subtotal = models.FloatField()
-    impuestos = models.FloatField()
-    total = models.FloatField()
-    tipo_comprobante = models.TextField(blank=True, null=True)
-    estado = models.TextField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'compras'
-
-
-class Cotizaciones(models.Model):
-    folio = models.TextField(unique=True, blank=True, null=True)
-    cliente_id = models.IntegerField(blank=True, null=True)
-    fecha = models.TextField(blank=True, null=True)  # This field type is a guess.
-    subtotal = models.FloatField(blank=True, null=True)
-    itbis = models.FloatField(blank=True, null=True)
-    total = models.FloatField(blank=True, null=True)
-    valida_hasta = models.TextField(blank=True, null=True)
-    estado = models.TextField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'cotizaciones'
-
-
-class CuentasPorCobrar(models.Model):
-    venta = models.ForeignKey('Ventas', models.DO_NOTHING)
-    cliente = models.ForeignKey(Clientes, models.DO_NOTHING)
-    monto_total = models.FloatField()
-    monto_pagado = models.FloatField(blank=True, null=True)
-    saldo_pendiente = models.FloatField()
-    fecha_vencimiento = models.TextField(blank=True, null=True)
-    estado = models.TextField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'cuentas_por_cobrar'
-
-
-class CuentasPorPagar(models.Model):
-    compra = models.ForeignKey(Compras, models.DO_NOTHING)
-    proveedor = models.ForeignKey('Proveedores', models.DO_NOTHING)
-    monto_total = models.FloatField()
-    monto_pagado = models.FloatField(blank=True, null=True)
-    saldo_pendiente = models.FloatField()
-    fecha_vencimiento = models.TextField(blank=True, null=True)
-    estado = models.TextField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'cuentas_por_pagar'
-
-
-class DetalleCompras(models.Model):
-    compra = models.ForeignKey(Compras, models.DO_NOTHING)
-    producto = models.ForeignKey('Productos', models.DO_NOTHING)
-    cantidad = models.FloatField()
-    precio_unitario = models.FloatField()
-    subtotal = models.FloatField()
-
-    class Meta:
-        managed = False
-        db_table = 'detalle_compras'
-
-
-class DetalleCotizaciones(models.Model):
-    cotizacion_id = models.IntegerField(blank=True, null=True)
-    producto_id = models.IntegerField(blank=True, null=True)
-    cantidad = models.FloatField(blank=True, null=True)
-    precio_unitario = models.FloatField(blank=True, null=True)
-    subtotal = models.FloatField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'detalle_cotizaciones'
-
-
-class DetalleVentas(models.Model):
-    venta = models.ForeignKey('Ventas', models.DO_NOTHING)
-    producto = models.ForeignKey('Productos', models.DO_NOTHING)
-    cantidad = models.FloatField()
-    precio_unitario = models.FloatField()
-    subtotal = models.FloatField()
-    ganancia = models.FloatField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'detalle_ventas'
-
-
-class Gastos(models.Model):
-    fecha = models.TextField(blank=True, null=True)  # This field type is a guess.
-    categoria = models.TextField(blank=True, null=True)
-    descripcion = models.TextField(blank=True, null=True)
-    monto = models.FloatField(blank=True, null=True)
-    usuario_id = models.IntegerField(blank=True, null=True)
-    comprobante = models.TextField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'gastos'
-
-
-class NcfSecuencia(models.Model):
-    tipo = models.TextField(blank=True, null=True)
-    codigo = models.TextField(blank=True, null=True)
-    descripcion = models.TextField(blank=True, null=True)
-    numero_inicial = models.IntegerField(blank=True, null=True)
-    numero_final = models.IntegerField(blank=True, null=True)
-    numero_actual = models.IntegerField(blank=True, null=True)
-    fecha_carga = models.TextField(blank=True, null=True)  # This field type is a guess.
-    activo = models.IntegerField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'ncf_secuencia'
-
-
-class PagosProveedores(models.Model):
-    cuenta = models.ForeignKey(CuentasPorPagar, models.DO_NOTHING)
-    monto = models.FloatField()
-    fecha_pago = models.TextField(blank=True, null=True)  # This field type is a guess.
-    metodo_pago = models.TextField(blank=True, null=True)
-    referencia = models.TextField(blank=True, null=True)
-
-    class Meta:
-        managed = False
-        db_table = 'pagos_proveedores'
-
+        db_table = 'usuarios'
+    
+    def __str__(self):
+        return f"{self.nombre_usuario} - {self.rol}"
 
 class Productos(models.Model):
-    nombre = models.TextField()
+    nombre = models.CharField(max_length=200)
     precio = models.FloatField()
     stock = models.IntegerField()
-    codigo_barras = models.TextField(unique=True, blank=True, null=True)
+    codigo_barras = models.CharField(max_length=50, blank=True, null=True)
     stock_minimo = models.IntegerField(blank=True, null=True, default=0)
     precio_costo = models.FloatField(blank=True, null=True)
 
     class Meta:
-        managed = False
         db_table = 'productos'
+    
+    def __str__(self):
+        return self.nombre
 
-
-class Proveedores(models.Model):
-    nombre = models.TextField()
-    contacto = models.TextField(blank=True, null=True)
-    telefono = models.TextField(blank=True, null=True)
-    email = models.TextField(blank=True, null=True)
+class Clientes(models.Model):
+    nombre = models.CharField(max_length=200)
+    telefono = models.CharField(max_length=20, blank=True, null=True)
+    email = models.CharField(max_length=100, blank=True, null=True)
     direccion = models.TextField(blank=True, null=True)
-    ruc = models.TextField(blank=True, null=True)
-    activo = models.IntegerField(blank=True, null=True)
-    fecha_registro = models.TextField(blank=True, null=True)  # This field type is a guess.
+    fecha_registro = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    descuento = models.FloatField(blank=True, null=True, default=0)
 
     class Meta:
-        managed = False
-        db_table = 'proveedores'
-
-
-class Usuarios(models.Model):
-    nombre_usuario = models.TextField(unique=True)
-    contrasena = models.TextField()
-    nombre_completo = models.TextField()
-    rol = models.TextField(blank=True, null=True)
-    activo = models.IntegerField(blank=True, null=True)
-    fecha_creacion = models.TextField(blank=True, null=True)  # This field type is a guess.
-
-    class Meta:
-        managed = False
-        db_table = 'usuarios'
-
+        db_table = 'clientes'
+    
+    def __str__(self):
+        return self.nombre
 
 class Ventas(models.Model):
-    folio = models.TextField(blank=True, null=True)
-    cliente_id = models.IntegerField(blank=True, null=True)
+    folio = models.CharField(max_length=50, blank=True, null=True)
+    numero_factura = models.IntegerField(unique=True, blank=True, null=True)  # ← Número secuencial
+    cliente = models.ForeignKey(Clientes, on_delete=models.SET_NULL, null=True, blank=True)
     subtotal = models.FloatField(blank=True, null=True)
     itbis = models.FloatField(blank=True, null=True)
     total = models.FloatField(blank=True, null=True)
-    tipo_venta = models.TextField(blank=True, null=True)
-    forma_pago = models.TextField(blank=True, null=True)
-    pagado = models.FloatField(blank=True, null=True)
-    saldo = models.FloatField(blank=True, null=True)
-    fecha = models.TextField(blank=True, null=True)  # This field type is a guess.
-    usuario_id = models.IntegerField(blank=True, null=True)
-    ncf = models.TextField(blank=True, null=True)
+    tipo_venta = models.CharField(max_length=20, blank=True, null=True)
+    forma_pago = models.CharField(max_length=20, blank=True, null=True)
+    pagado = models.FloatField(blank=True, null=True, default=0)
+    saldo = models.FloatField(blank=True, null=True, default=0)
+    fecha = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    usuario = models.ForeignKey(Usuarios, on_delete=models.SET_NULL, null=True, blank=True)
+    ncf = models.CharField(max_length=50, blank=True, null=True)
+    anulada = models.BooleanField(default=False)  # ← Campo para marcar facturas anuladas
 
     class Meta:
-        managed = False
         db_table = 'ventas'
+        ordering = ['-numero_factura']  # Ordenar por número de factura descendente
+    
+    def __str__(self):
+        return f"#{self.numero_factura} - {self.folio} - RD${self.total:.2f}"
+
+class DetalleVentas(models.Model):
+    venta = models.ForeignKey(Ventas, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Productos, on_delete=models.CASCADE)
+    cantidad = models.FloatField()
+    precio_unitario = models.FloatField()
+    subtotal = models.FloatField()
+    ganancia = models.FloatField(blank=True, null=True, default=0)
+
+    class Meta:
+        db_table = 'detalle_ventas'
+
+class Cotizaciones(models.Model):
+    folio = models.CharField(max_length=50, unique=True, blank=True, null=True)
+    cliente = models.ForeignKey(Clientes, on_delete=models.SET_NULL, null=True, blank=True)
+    fecha = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    subtotal = models.FloatField(blank=True, null=True)
+    itbis = models.FloatField(blank=True, null=True)
+    total = models.FloatField(blank=True, null=True)
+    valida_hasta = models.DateField(blank=True, null=True)
+    estado = models.CharField(max_length=20, blank=True, null=True, default='activa')
+
+    class Meta:
+        db_table = 'cotizaciones'
+    
+    def __str__(self):
+        return f"{self.folio} - {self.estado}"
+
+class DetalleCotizaciones(models.Model):
+    cotizacion = models.ForeignKey(Cotizaciones, on_delete=models.CASCADE)
+    producto = models.ForeignKey(Productos, on_delete=models.CASCADE)
+    cantidad = models.FloatField()
+    precio_unitario = models.FloatField()
+    subtotal = models.FloatField()
+
+    class Meta:
+        db_table = 'detalle_cotizaciones'
+
+class Gastos(models.Model):
+    fecha = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    categoria = models.CharField(max_length=100, blank=True, null=True)
+    descripcion = models.TextField(blank=True, null=True)
+    monto = models.FloatField(blank=True, null=True)
+    usuario = models.ForeignKey(Usuarios, on_delete=models.SET_NULL, null=True, blank=True)
+
+    class Meta:
+        db_table = 'gastos'
+    
+    def __str__(self):
+        return f"{self.categoria} - RD${self.monto:.2f}"
+
+class NcfSecuencia(models.Model):
+    tipo = models.CharField(max_length=50, blank=True, null=True)
+    codigo = models.CharField(max_length=10, blank=True, null=True)
+    descripcion = models.CharField(max_length=100, blank=True, null=True)
+    numero_inicial = models.IntegerField(blank=True, null=True)
+    numero_final = models.IntegerField(blank=True, null=True)
+    numero_actual = models.IntegerField(blank=True, null=True)
+    fecha_carga = models.DateTimeField(auto_now_add=True, blank=True, null=True)
+    activo = models.IntegerField(blank=True, null=True, default=1)
+
+    class Meta:
+        db_table = 'ncf_secuencia'
+    
+    def __str__(self):
+        return f"{self.descripcion} - {self.codigo}"
+
+# ==================== MÓDULO DE AUDITORÍA ====================
+class Auditoria(models.Model):
+    ACCIONES = [
+        ('VENTA', 'Registrar Venta'),
+        ('PRODUCTO_AGREGAR', 'Agregar Producto'),
+        ('PRODUCTO_EDITAR', 'Editar Producto'),
+        ('PRODUCTO_ELIMINAR', 'Eliminar Producto'),
+        ('CLIENTE_AGREGAR', 'Agregar Cliente'),
+        ('CLIENTE_EDITAR', 'Editar Cliente'),
+        ('CLIENTE_ELIMINAR', 'Eliminar Cliente'),
+        ('COTIZACION_CREAR', 'Crear Cotización'),
+        ('COTIZACION_CONVERTIR', 'Convertir Cotización'),
+        ('COTIZACION_ELIMINAR', 'Eliminar Cotización'),
+        ('GASTO_AGREGAR', 'Agregar Gasto'),
+        ('GASTO_EDITAR', 'Editar Gasto'),
+        ('GASTO_ELIMINAR', 'Eliminar Gasto'),
+        ('USUARIO_AGREGAR', 'Agregar Usuario'),
+        ('USUARIO_EDITAR', 'Editar Usuario'),
+        ('USUARIO_ELIMINAR', 'Eliminar Usuario'),
+        ('NCF_CARGAR', 'Cargar NCF'),
+        ('BACKUP', 'Crear Backup'),
+        ('LOGIN', 'Inicio de Sesión'),
+        ('LOGOUT', 'Cierre de Sesión'),
+        ('DEVOLUCION', 'Devolución/Anulación'),
+    ]
+    
+    usuario = models.ForeignKey('Usuarios', on_delete=models.SET_NULL, null=True, blank=True)
+    accion = models.CharField(max_length=50, choices=ACCIONES)
+    detalles = models.TextField(blank=True, null=True)
+    ip = models.GenericIPAddressField(blank=True, null=True)
+    fecha = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'auditoria'
+        ordering = ['-fecha']
+        verbose_name = 'Auditoría'
+        verbose_name_plural = 'Auditorías'
+    
+    def __str__(self):
+        return f"{self.fecha} - {self.usuario} - {self.get_accion_display()}"

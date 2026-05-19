@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auditoría - ATR POINT</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; padding: 20px; }
+        .container { max-width: 1400px; margin: auto; background: white; border-radius: 15px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 15px; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+        th { background: #2c3e50; color: white; font-weight: bold; }
+        tr:hover { background: #f5f5f5; }
+        .btn-volver { background: #667eea; color: white; padding: 10px 20px; text-decoration: none; border-radius: 8px; display: inline-block; margin-bottom: 20px; }
+        .btn-volver:hover { background: #5a67d8; }
+        .accion-VENTA { color: #27ae60; font-weight: bold; }
+        .accion-PRODUCTO { color: #3498db; font-weight: bold; }
+        .accion-CLIENTE { color: #f39c12; font-weight: bold; }
+        .accion-USUARIO { color: #9b59b6; font-weight: bold; }
+        .accion-COTIZACION { color: #1abc9c; font-weight: bold; }
+        .accion-GASTO { color: #e74c3c; font-weight: bold; }
+        .filtros { background: #ecf0f1; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .filtros input, .filtros select { padding: 8px 12px; border: 1px solid #ddd; border-radius: 5px; }
+        .btn-filtrar { background: #3498db; color: white; border: none; padding: 8px 20px; border-radius: 5px; cursor: pointer; }
+        .btn-filtrar:hover { background: #2980b9; }
+        .btn-limpiar { background: #95a5a6; color: white; border: none; padding: 8px 20px; border-radius: 5px; cursor: pointer; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/dashboard/" class="btn-volver">← Volver al Dashboard</a>
+        <h1>📋 REGISTRO DE AUDITORÍA</h1>
+        
+        <form method="GET" class="filtros">
+            <input type="date" name="fecha_desde" placeholder="Fecha desde" value="{{ fecha_desde }}">
+            <input type="date" name="fecha_hasta" placeholder="Fecha hasta" value="{{ fecha_hasta }}">
+            <select name="accion">
+                <option value="">Todas las acciones</option>
+                {% for codigo, nombre in acciones %}
+                <option value="{{ codigo }}" {% if accion_seleccionada == codigo %}selected{% endif %}>{{ nombre }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-filtrar">🔍 Filtrar</button>
+            <a href="?" class="btn-limpiar">🗑️ Limpiar</a>
+        </form>
+        
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Fecha y Hora</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Detalles</th>
+                        <th>Dirección IP</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in auditorias %}
+                    <tr>
+                        <td>{{ a.fecha|date:"d/m/Y H:i:s" }}</td>
+                        <td><strong>{{ a.usuario.nombre_usuario|default:"Sistema" }}</strong></td>
+                        <td class="accion-{{ a.accion|slice:":7" }}">{{ a.get_accion_display }}</td>
+                        <td>{{ a.detalles|truncatechars:100 }}</td>
+                        <td>{{ a.ip|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 40px;">📭 No hay registros de auditoría</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
